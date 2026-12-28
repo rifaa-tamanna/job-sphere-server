@@ -27,7 +27,6 @@ async function startServer() {
     });
 
     // Get all users
-    // Get all users
     app.get("/users", async (req, res) => {
       try {
         const result = await users.find({}).toArray();
@@ -45,6 +44,38 @@ async function startServer() {
         res.send(result);
       } catch (error) {
         res.status(500).send({ message: "Failed to get jobs" });
+      }
+    });
+
+    // Get a single job by ID
+    app.get("/jobs/:id", async (req, res) => {
+      try {
+        const { id } = req.params;
+
+        if (!ObjectId.isValid(id)) {
+          return res.status(400).send({
+            message: "Invalid job ID",
+          });
+        }
+
+        const result = await jobs.findOne({
+          _id: new ObjectId(id),
+        });
+
+        if (!result) {
+          return res.status(404).send({
+            message: "Job not found",
+          });
+        }
+
+        res.send(result);
+      } catch (error) {
+        console.error("Get single job error:", error);
+
+        res.status(500).send({
+          message: "Failed to get job details",
+          error: error.message,
+        });
       }
     });
 
